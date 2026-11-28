@@ -1,0 +1,70 @@
+{
+    "model_name": "HistGradientBoostingRegressor",
+    "model_version": "1.0.0",
+    "project": "BikeShare Intelligence",
+    "target": "cnt",
+    "features": [
+        "hour",
+        "day_of_week",
+        "month",
+        "day_of_year",
+        "is_weekend",
+        "hour_sin",
+        "hour_cos",
+        "weekday_sin",
+        "weekday_cos",
+        "month_sin",
+        "month_cos",
+        "lag_24",
+        "lag_48",
+        "lag_168",
+        "lag_336"
+    ],
+    "model_parameters": {
+        "max_iter": 300,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 31,
+        "l2_regularization": 1.0,
+        "random_state": 42
+    },
+    "sample_weighting": {
+        "method": "Quantile-based sample weighting",
+        "weights": {
+            "below_80th_percentile": 1.0,
+            "80th_to_90th_percentile": 2.0,
+            "above_90th_percentile": 3.0
+        },
+        "training_thresholds": {
+            "80th_percentile": 322,
+            "90th_percentile": 450
+        }
+    },
+    "training": {
+        "start": "2011-01-01",
+        "end": "2012-09-30",
+        "observations": 14518
+    },
+    "evaluation": {
+        "test_start": "2012-10-01",
+        "test_end": "2012-12-31",
+        "observations": 2035,
+        "coverage_percentage": 92.16,
+        "MAE": 52.46,
+        "RMSE": 85.25,
+        "sMAPE": 35.06,
+        "baseline": "Previous Week",
+        "baseline_MAE": 69.19,
+        "baseline_RMSE": 114.7,
+        "baseline_sMAPE": 40.01
+    },
+    "forecast_configuration": {
+        "horizon_hours": 24,
+        "frequency": "daily",
+        "forecast_origin": "23:00",
+        "nonnegative_predictions": true
+    },
+    "software": {
+        "scikit_learn": "1.9.1"
+    },
+    "created_at_utc": "2026-11-28T22:12:36.953772+00:00"
+}

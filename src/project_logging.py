@@ -32,7 +32,7 @@ def get_logger(name: str) -> logging.Logger:
 
     # File handler
     file_handler = logging.FileHandler(
-        LOG_DIR / "pipeline.log"
+        LOG_DIR / "timeline.log"
     )
     file_handler.setFormatter(formatter)
 

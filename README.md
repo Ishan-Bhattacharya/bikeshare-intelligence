@@ -37,40 +37,41 @@ business intelligence architecture.
 
 ```text
              UCI Bike Sharing Dataset
-                        |
-                        v
-                 Python / Pandas
-                        |
-             +----------+----------+
-             |          |          |
-             v          v          v
-          Extract     Clean     Transform
-                        |
-                        v
+               UCI Bike Sharing Dataset
+                         |
+                         v
+                  Python / Pandas
+                         |
+              +----------+----------+
+              |          |          |
+              v          v          v
+           Extract     Clean     Transform
+                         |
+                         v
                   Data Validation
-                        |
-                        v
-                 Processed Dataset
-                  /           \
-                 v             v
-             CSV Export   Parquet Export
-                 |
-                 v
-             PostgreSQL
-                 |
-          +------+------+
-          |             |
-          v             v
-       Staging       Analytics
-       Schema         Schema
-          |             |
-          |             v
-          |       Analytical Views
-          |             |
-          +-------> Power BI
-                        |
-                        v
-                Interactive Dashboard
+                         |
+                         v
+                Transformed DataFrame
+                         |
+             +-----------+-----------+
+             |           |           |
+             v           v           v
+         CSV Export  Parquet Export  PostgreSQL
+                                      |
+                               +------+------+
+                               |             |
+                               v             v
+                            Staging      Analytics
+                            Schema        Schema
+                                            |
+                                            v
+                                     Analytical Views
+                                            |
+                                            v
+                                         Power BI
+                                            |
+                                            v
+                                   Interactive Dashboard
 ```
 ## Dataset
 
@@ -209,7 +210,7 @@ BikeShare-Intelligence/
 │
 ├── tests/
 │   ├── test_validation.py
-│   ├── test_connection.py
+│   ├── test_database.py
 │   ├── test_extract.py
 │   ├── test_clean.py
 │   ├── test_transform.py
@@ -217,7 +218,6 @@ BikeShare-Intelligence/
 │   ├── test_load.py
 │   └── test_promotion.py
 │
-├── logs/
 ├── README.md
 ├── requirements.txt
 ├── .gitignore
@@ -254,21 +254,60 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 ### 4. Configure PostgreSQL
-Create the database
+
+Create the project database:
 
 ```bash
 createdb -U postgres bikeshare
 ```
-### 5. Create the environment variables
-Create a `.env` file in the project root:
+Restore the database schema:
+```bash
+psql -h localhost -p 5432 -U postgres \
+-d bikeshare -v ON_ERROR_STOP=1 \
+-f sql/01_schema.sql
+```
+
+Configure database roles and permissions:
+```bash
+psql -h localhost -p 5432 -U postgres \
+-d bikeshare -v ON_ERROR_STOP=1 \
+-f sql/02_permissions.sql
+```
+Set passwords for the application roles:
+```bash
+psql -U postgres -d bikeshare
+```
+Inside PostgreSQL:
 ```text
+\password bikeshare_etl
+\password bikeshare_bi
+\q
+```
+The ETL role is used by the Python pipeline, while the BI role provides read-only access to analytical data.
+
+See `sql/README.md` for database deployment details.
+
+
+### 5. Configure Environment Variables
+
+Create a `.env` file in the project root:
+
+```env
 DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=bikeshare
 DB_USER=bikeshare_etl
-DB_PASSWORD=your_database_password
+DB_PASSWORD=your_etl_password
 DB_SSLMODE=prefer
 ```
+
+The Python ETL pipeline connects using the bikeshare_etl role.
+
+For Power BI, use the separate `bikeshare_bi` role, which has read-only access to the analytics schema.
+
+For a remote PostgreSQL server, replace localhost with the database server's reachable IP address or hostname and configure SSL appropriately.
+
+Never commit .env, database passwords or private certificates to version control.
 
 ### 6. Execute the ETL Pipeline
 Ensure the source dataset is available at:
